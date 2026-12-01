@@ -1,31 +1,40 @@
+// Valida o Bearer Token gerado pelo Supabase.
+import conn from "../config/database.js";
+
 class AuthMiddleware {
-    static async validarToken(req, res) {
+    static async validarToken(req, res, next) {
         try {
             const authorization = req.headers.authorization;
-            if (!authorization?.startsWith('Bearer')) {
+
+            if (!authorization?.startsWith("Bearer ")) {
                 return res.status(401).json({
-                    erro: `Token não informado: ${erro.message}`
+                    error: `Token não informado`
                 });
             }
+
             const tokenExtraction = authorization.slice(7);
+
             const {
                 data,
-                erro
+                error
             } = await conn.auth.getUser(tokenExtraction);
 
-            if(erro || !data.user) {
+            if (error || !data.user) {
                 return res.status(401).json({
-                    erro: `Token inválido ou expirado: ${erro.message}`
+                    error: `Token inválido ou expirado`
                 });
             }
+
             req.usuario = data.user;
             req.tokenExtraction = tokenExtraction;
+            next();
         }
-        catch (erro) {
+        catch (error) {
             return res.status(500).json({
-                erro: `Erro ao validar autenticação: ${erro.message}`
+                error: `Erro ao validar autenticação: ${error.message}`
             });
         }
     }
 }
+
 export default AuthMiddleware;

@@ -1,4 +1,5 @@
-import TurmaModel from "../models/TurmaModel.js";
+import TurmaModel from "../models/turmaModel.js";
+
 class TurmaService {
     static async cadastrar(id_usuario, dados) {
         const {
@@ -7,18 +8,25 @@ class TurmaService {
             periodo,
             fk_curso
         } = dados;
-        const periodoLimpo = periodo.trim();
-        if (
-            !cod_oferta ||
-            !dataInicio ||
-            !periodoLimpo ||
-            !fk_curso
-        ) {
-            throw new Error(
-                "Todos os campos são obrigatórios!"
-            );
+
+        if (!cod_oferta || !dataInicio || !periodo || !fk_curso) {
+            throw new Error(`Todos os campos são obrigatórios!`);
         }
-        const turma = await TurmaModel.criar(
+
+        const periodoLimpo = periodo.trim();
+
+        if (!periodoLimpo) {
+            throw new Error(`Todos os campos são obrigatórios!`);
+        }
+
+        const turmaExistente =
+            await TurmaModel.buscarPorCodOferta(cod_oferta);
+
+        if (turmaExistente) {
+            throw new Error(`Já existe uma turma com esse código de oferta!`);
+        }
+
+        return await TurmaModel.criar(
             id_usuario,
             {
                 cod_oferta,
@@ -27,7 +35,7 @@ class TurmaService {
                 fk_curso
             }
         );
-        return turma;
     }
 }
+
 export default TurmaService;

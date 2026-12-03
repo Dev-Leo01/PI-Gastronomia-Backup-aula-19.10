@@ -4,7 +4,7 @@ class auxiliarMiddleware {
     static async validarPerfil(req, res) {
         try {
             const perfil = await AuthService
-            .buscarPorIdUsuario(req.usuario.id_usuario);
+            .buscarPorIdUsuario(req.usuario.id);
             if (!perfil) {
                 return res.status(403).json({
                     erro: `Usuário não encontrado no sistema, portanto,

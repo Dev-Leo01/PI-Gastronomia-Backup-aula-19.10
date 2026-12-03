@@ -45,7 +45,7 @@ class AuthService {
         if (error) throw error;
         return data;
     }
-    static async buscarPorUsuario(id_usuario) {
+    static async buscarPorIdUsuario(id_usuario) {
         const {
             data,
             error

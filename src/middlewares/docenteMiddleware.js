@@ -1,28 +1,33 @@
-import AuthService from "../services/authService.js"
+import AuthService from "../services/authService.js";
 
-class docenteMiddleware {
-    static async validarPerfil(req, res) {
+class DocenteMiddleware {
+    static async validarPerfil(req, res, next) {
         try {
             const perfil = await AuthService
-            .buscarPorIdUsuario(req.usuario.id_usuario);
+                .buscarPorIdUsuario(req.usuario.id);
+
             if (!perfil) {
                 return res.status(403).json({
-                    erro: `Usuário não encontrado no sistema, portanto,
-                    não possui um perfil`
+                    error: `Usuário não encontrado no sistema, portanto, não possui um perfil`
                 });
             }
-                if (perfil.perfil_usuario !== "Docente") {
-                    return res.status(403).json ({
-                        erro: `Acesso permitido apenas para o perfil Docente`
-                    });
-                }
-                req.usuario = perfil;
+
+            if (perfil.perfil_usuario !== "Docente") {
+                return res.status(403).json({
+                    error: `Acesso permitido apenas para o perfil Docente`
+                });
+            }
+
+            req.usuarioPerfil = perfil;
+
+            next();
         }
-        catch (erro) {
+        catch (error) {
             return res.status(500).json({
-                erro: `Erro ao validar perfil de docente: ${erro.message}`
-            })
+                error: `Erro ao validar perfil de docente: ${error.message}`
+            });
         }
     }
 }
-export default docenteMiddleware;
+
+export default DocenteMiddleware;

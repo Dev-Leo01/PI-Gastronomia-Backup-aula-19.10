@@ -117,3 +117,38 @@ create table public.mov_estoque (
   constraint mov_estoque_id_usuario_fkey foreign KEY (id_usuario) references usuario (id_usuario) on update CASCADE on delete CASCADE
 );
 
+
+-- Status permitidos para uma requisição
+create type public.status_requisicao as enum (
+    'Pendente',
+    'Aprovada',
+    'Recusada',
+    'Concluída'
+);
+
+-- Prioridades permitidas
+create type public.prioridade_requisicao as enum (
+    'Baixa',
+    'Média',
+    'Alta'
+);
+
+-- Tabela Requisicao
+create table if not exists public.requisicao (
+    id_requisicao int generated always as identity primary key,
+
+    id_usuario uuid not null
+        references public.usuario(id_usuario),
+
+    data_solicitacao timestamptz not null default now(),
+
+    data_prevista_uso date not null,
+
+    status public.status_requisicao not null
+        default 'Pendente',
+
+    prioridade public.prioridade_requisicao not null,
+
+    obs text
+);
+

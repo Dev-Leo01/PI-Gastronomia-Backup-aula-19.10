@@ -16,7 +16,9 @@ C:\\Users\\pamel\\Documents\\pi-senacgastronomia*/
 import path from 'node:path';
 import turmaRoutes from './src/routes/turmaRoutes.js';
 import cursoRoutes from './src/routes/cursoRoutes.js';
+import insumoRoutes from './src/routes/insumoRoutes.js';
 import requisicaoRoutes from './src/routes/requisicaoRoutes.js';
+import categoriaRoutes from './src/routes/categoriaRoutes.js';
 
 //Carrega as variáveis de ambiente
 dotenv.config();
@@ -89,10 +91,8 @@ app.use('/autenticacao',
 app.use('/turmas', turmaRoutes);
 app.use('/cursos', cursoRoutes);
 app.use('/requisicoes', requisicaoRoutes);
-app.get('/teste-requisicao', (req, res) => {
-    res.status(200).json({
-        mensagem: 'Rota de teste funcionando!'
-    });
-});
+app.use('/insumos', insumoRoutes);
+app.use('/categorias', categoriaRoutes);
+
 app.listen(PORT, () => console.log
 (`Servidor rodando na porta ${PORT}`));

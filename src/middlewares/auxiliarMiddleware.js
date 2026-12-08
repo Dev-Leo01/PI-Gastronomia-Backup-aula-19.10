@@ -1,28 +1,29 @@
-import AuthService from "../services/authService.js"
+import AuthService from "../services/authService.js";
 
-class auxiliarMiddleware {
-    static async validarPerfil(req, res) {
-        try {
-            const perfil = await AuthService
-            .buscarPorIdUsuario(req.usuario.id);
-            if (!perfil) {
-                return res.status(403).json({
-                    erro: `Usuário não encontrado no sistema, portanto,
-                    não possui um perfil`
-                });
-            }
-                if (perfil.perfil_usuario !== "Auxiliar") {
-                    return res.status(403).json ({
-                        erro: `Acesso permitido apenas para o perfil Auxiliar`
-                    });
-                }
-                req.usuario = perfil;
+class AuxiliarMiddleware { static async validarPerfil(req, res, next) { try { const perfil = await AuthService .buscarPorIdUsuario(req.usuario.id);
+
+
+        if (!perfil) {
+            return res.status(403).json({
+                error: `Usuário não encontrado no sistema, portanto, não possui um perfil`
+            });
         }
-        catch (erro) {
-            return res.status(500).json({
-                erro: `Erro ao validar perfil de auxiliar: ${erro.message}`
-            })
+
+        if (perfil.perfil_usuario !== "Auxiliar") {
+            return res.status(403).json({
+                error: `Acesso permitido apenas para o perfil Auxiliar`
+            });
         }
+
+        req.usuarioPerfil = perfil;
+        next();
+    }
+    catch (error) {
+        return res.status(500).json({
+            error: `Erro ao validar perfil de auxiliar: ${error.message}`
+        });
     }
 }
-export default auxiliarMiddleware;
+}
+
+export default AuxiliarMiddleware;
